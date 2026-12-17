@@ -56,6 +56,12 @@ jobs:
       - name: Build resource monitor
         run: cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml --target x86_64-pc-windows-msvc
 
+      # Public client identifiers, not secrets. Without them the build has no
+      # T3 Connect sign-in.
+      - name: Enable T3 Connect
+        shell: bash
+        run: cp .env.example .env
+
       - name: Build installer
         shell: bash
         env:

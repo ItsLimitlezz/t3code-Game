@@ -14,6 +14,15 @@ The controller has to reach T3 Code as a gamepad, not as a mouse and keyboard.
 
 Set up [voice input](./voice-input.md) before your first recording. Without it, the right trigger can't record.
 
+## Control your other computers
+
+Your agents can run on your main computer while you drive them from the handheld.
+
+1. On the computer, open **Settings → Sharing & access**, sign in, and turn on **T3 Connect**.
+2. On the handheld, open **Settings → Environments** and sign in to the same account.
+
+Your computers appear by themselves, and their threads join the ones on your handheld. Each computer has to stay awake with T3 Code running. To connect without an account, see [Remote access](./remote-access.md#pair-over-a-lan-or-private-network). You can also run agents on the handheld itself.
+
 ## Talk to your agent
 
 Hold the right trigger, speak, and let go. You feel a light rumble when the microphone opens and closes.
