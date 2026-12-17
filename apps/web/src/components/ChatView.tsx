@@ -2397,7 +2397,9 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadRef?.environmentId ?? null,
     AuthPreviewOperateScope,
   );
+  // The handheld layout shows a button for it instead.
   const shownPreviewMiniPlayer =
+    !handheld &&
     activeThreadRef &&
     activePreviewMiniPlayer &&
     previewMiniPlayerVisible &&

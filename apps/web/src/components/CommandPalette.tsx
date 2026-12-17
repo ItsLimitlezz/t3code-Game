@@ -64,6 +64,7 @@ import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   AppWindowIcon,
   ArrowLeftIcon,
+  ArrowUpCircleIcon,
   BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
@@ -248,6 +249,8 @@ import {
 } from "./CommandPalette.logic";
 import { resolveEnvironmentOptionLabel } from "./BranchToolbar.logic";
 import { CommandPaletteContent, type PendingInputSelection } from "./CommandPaletteContent";
+import { advanceDesktopUpdate, desktopUpdateStep } from "./desktopUpdateAction";
+import { useDesktopUpdateState } from "../state/desktopUpdate";
 import {
   selectCommandPaletteClientSettings,
   useEnvironmentLookups,
@@ -469,6 +472,7 @@ function OpenCommandPaletteDialog(props: {
   readonly initialContext: CommandPaletteReturnContext | undefined;
 }) {
   const gt = useGT();
+  const desktopUpdateState = useDesktopUpdateState();
   const messages = useMessages();
   const router = useRouter();
   const navigate = useNavigate();
@@ -2033,6 +2037,25 @@ function OpenCommandPaletteDialog(props: {
       run: async () => {
         await navigate({ to: "/issues", search: readIssueListPreferences() });
       },
+    });
+  }
+
+  const updateBridge = window.desktopBridge;
+  const updateStep = desktopUpdateStep(desktopUpdateState);
+  if (updateBridge && desktopUpdateState && updateStep !== null) {
+    const state = desktopUpdateState;
+    actionItems.push({
+      kind: "action",
+      value: "action:update-app",
+      searchTerms: ["update", "upgrade", "version", "release", "restart", "install"],
+      title:
+        updateStep === "install"
+          ? gt`Restart to update`
+          : updateStep === "download"
+            ? gt`Download update`
+            : gt`Check for updates`,
+      icon: <ArrowUpCircleIcon className={ITEM_ICON_CLASS} />,
+      run: () => advanceDesktopUpdate(updateBridge, state),
     });
   }
 

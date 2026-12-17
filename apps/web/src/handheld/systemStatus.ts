@@ -39,6 +39,18 @@ export function useBattery(): BatteryStatus | null {
   return useSyncExternalStore(subscribeBattery, () => status);
 }
 
+function subscribeWindowFullscreen(listener: () => void): () => void {
+  return window.desktopBridge?.onWindowFullscreenStateChange?.(() => listener()) ?? (() => {});
+}
+
+/** Whether the desktop window fills the screen, which hides its own minimize and close buttons. */
+export function useWindowFullscreen(): boolean {
+  return useSyncExternalStore(
+    subscribeWindowFullscreen,
+    () => window.desktopBridge?.getWindowFullscreenState?.() ?? false,
+  );
+}
+
 export async function toggleFullscreen(): Promise<void> {
   const bridge = window.desktopBridge;
   if (bridge?.setWindowFullscreen) {

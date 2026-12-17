@@ -19,6 +19,8 @@ import { buildThreadRouteParams } from "~/threadRoutes";
 import { formatShortTimestamp } from "~/timestampFormat";
 
 import { HandheldHintBar } from "./HandheldHintBar";
+import { HandheldBrowserButton } from "./HandheldBrowserButton";
+import { HandheldQuitButton } from "./HandheldQuitButton";
 import { HandheldUpdateButton } from "./HandheldUpdateButton";
 import { HandheldTalkOverlay } from "./HandheldTalkOverlay";
 import { HandheldWheel } from "./HandheldWheel";
@@ -30,7 +32,7 @@ import {
 import { supportsCompactText } from "./handheldMode";
 import { useHandheldStore } from "./handheldStore";
 import { PadGlyph } from "./PadGlyph";
-import { toggleFullscreen, useBattery } from "./systemStatus";
+import { toggleFullscreen, useBattery, useWindowFullscreen } from "./systemStatus";
 import { useHandheldThreads, type HandheldThread, type ThreadLane } from "./useHandheldThreads";
 
 const DOT_TONES: Record<ThreadLane, string> = {
@@ -165,11 +167,13 @@ function HandheldTopBar({
   const gt = useGT();
   const isDraft = useThreadRouteTarget()?.kind === "draft";
   const boardOpen = useHandheldStore((state) => state.layer === "board");
+  const fullscreen = useWindowFullscreen();
   return (
     <header
       className={cn(
         "flex h-14 shrink-0 items-center gap-3 bg-background ps-4 pe-4",
-        isElectron && "drag-region wco:pe-(--workspace-native-controls-inset)",
+        isElectron && "drag-region",
+        isElectron && !fullscreen && "wco:pe-(--workspace-native-controls-inset)",
       )}
     >
       <button
@@ -208,9 +212,20 @@ function HandheldTopBar({
       >
         <PadGlyph button="rb" />
       </button>
-      {boardOpen ? null : <HandheldUpdateButton />}
+      {boardOpen ? null : <HandheldStatusButtons />}
       <SystemStatus />
+      <HandheldQuitButton />
     </header>
+  );
+}
+
+/** In the top bar, or on the board while it covers the page so the D-pad can reach them. */
+function HandheldStatusButtons() {
+  return (
+    <>
+      <HandheldBrowserButton />
+      <HandheldUpdateButton />
+    </>
   );
 }
 
@@ -291,7 +306,9 @@ function HandheldBoard({
       aria-label={gt`All threads`}
       className="absolute inset-x-0 top-14 bottom-12 z-48 flex flex-col gap-3 bg-background px-6 pt-1 pb-4"
     >
-      <HandheldUpdateButton />
+      <div className="flex shrink-0 items-center gap-3 empty:hidden">
+        <HandheldStatusButtons />
+      </div>
       <div className="grid min-h-0 flex-1 grid-cols-3 gap-5">
         {lanes.map(({ lane, title, empty }) => {
           const entries = threads.filter((entry) => entry.lane === lane);
