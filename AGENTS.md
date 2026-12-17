@@ -75,6 +75,25 @@ See [00_development.md](docs/operations/00_development.md) for setup, ports, see
 - **Test data:** Always copy in (never symlink) and refresh `statev2.sqlite`, not `state.sqlite`. Bring `secrets` / `settings.json` only if the flow under test needs them.
 - **Extra checkouts:** Put `git worktree add` next to this worktree, not in `/tmp`, and remove it when done.
 
+## Development environment
+
+These are this fork's rules, and the README has the [same section](README.md#development-environment) for people. Keep the two in step.
+
+**The dev machine has no AVX2** (Xeon E5-2690, Sandy Bridge: AVX yes, AVX2 no).
+
+- `vp`, Node, pnpm, and `cargo` are not on the default `PATH`. From the repository root, start shells with `. ~/.local/share/t3code-dev/env.sh`.
+- Prebuilt binaries that need AVX2 die with exit code 132 (`SIGILL`). The published Oxfmt, Oxlint (also the patched copy in `@effect/tsgo`), and Knip's Oxc parser do, so this machine uses native builds made from source for generic x86-64.
+- If `vp fmt`, `vp run check`, or `vp run knip:check` exits with 132 or reports `SIGILL`, run `vp run oxc:build` (needs `cargo`). It builds the installed versions into `~/.cache/t3code-baseline-oxc`, and every `vp i` puts them back through [baseline-oxc.ts](scripts/baseline-oxc.ts).
+- **Never run tools under CPU emulation** (QEMU or similar). It maxes out the CPU and is very slow.
+- If any other tool exits with 132, assume AVX2. Look for a "baseline" or non-AVX2 build, or build it from source.
+- Typecheck runs natively and needs no workaround.
+
+**Windows installers are built on GitHub Actions.** The dev machine is Linux: do not build them locally.
+
+- [windows-installer.yml](.github/workflows/windows-installer.yml) runs on a Windows runner, on `v*` tags and on demand (`gh workflow run windows-installer.yml --ref <branch>`). Do not make it run on every push.
+- The installer is the run's `windows-installer` artifact. Tag runs also attach it to the GitHub release.
+- Starting a run needs pushed code, and a tag publishes a release. Do neither unless the developer asks.
+
 ## Verifying
 
 - Before you push, run `vp run check:changed`. **Do not run repo-wide checks** (`vp run -r test`) unless asked—CI owns the full suite.

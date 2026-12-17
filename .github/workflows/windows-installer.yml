@@ -1,0 +1,110 @@
+# Builds the Windows installer, because the dev machine is Linux. It runs on
+# version tags and on demand, never on normal pushes:
+#
+#   gh workflow run windows-installer.yml --ref <branch>
+#   gh run watch && gh run download -n windows-installer
+#
+# The installer is unsigned, so Windows SmartScreen warns before it runs.
+name: Windows installer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      # setup-ci-deps restores a Linux-shaped pnpm store, so set up Vite+ directly.
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install dependencies
+        run: vp install --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+
+      # Built here so the desktop build skips its check for the Spectre libraries,
+      # which this binary does not use and the runner image may lack.
+      - name: Build resource monitor
+        run: cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml --target x86_64-pc-windows-msvc
+
+      - name: Build installer
+        shell: bash
+        env:
+          T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR: true
+          # Skips the server compile cache. It is only written when the host matches
+          # the target, and its files exceed WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT.
+          T3CODE_DESKTOP_UNTRUSTED_BUNDLE: true
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            args+=(--build-version "${GITHUB_REF_NAME#v}")
+          fi
+          vp run dist:desktop:win:x64 --verbose ${args[@]+"${args[@]}"}
+
+      # The app's updater reads latest.yml and the blockmap from the release.
+      - name: Upload installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-installer
+          path: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    name: Attach to release
+    needs: [build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-installer
+          path: release
+
+      - name: Attach installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          args=(--verify-tag --title "$TAG" --notes "")
+          if [[ "$TAG" == *-* ]]; then args+=(--prerelease); fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" "${args[@]}"
+          gh release upload "$TAG" release/* --clobber

@@ -96,6 +96,39 @@ We wanted something performant, remote-ready, and truly open. If we ever go the 
 
 [All docs](./docs/README.md) has the full list.
 
+## Development environment
+
+These rules apply to this fork's dev machine and builds. The [development runbook](./docs/operations/00_development.md) covers everything else. Coding agents get the same rules from [AGENTS.md](./AGENTS.md#development-environment).
+
+### The dev machine has no AVX2
+
+The dev VM runs on 2012-era Intel Xeons (E5-2690, Sandy Bridge). They support AVX but **not AVX2**. Prebuilt binaries that need AVX2 crash there with exit code 132 (`SIGILL`, illegal instruction). The published formatter (Oxfmt), linter (Oxlint, plus the patched copy in `@effect/tsgo`), and the parser Knip uses all do this.
+
+We build them from source for generic x86-64 and use the native result:
+
+```bash
+. ~/.local/share/t3code-dev/env.sh   # dev VM only: Node, pnpm, vp, and Rust
+vp run oxc:build                     # once, and again after any of them is upgraded
+```
+
+- Run both from the repository root. Anywhere else, this needs [Vite+](https://viteplus.dev/guide/), [Rust](https://rustup.rs) (`cargo`), and a C compiler. The builds are cached in `~/.cache/t3code-baseline-oxc`, outside the repository.
+- Every `vp i` puts the cached builds back in place, so a fresh install does not bring the AVX2 versions back. `vp fmt`, `vp run check`, `vp run knip:check`, and the commit hook all use them. If an upgrade has no cached build yet, the install tells you to run the command again.
+- Machines with AVX2, macOS, and Windows skip all of this.
+- Do not run tools under CPU emulation such as QEMU. It works, but it is very slow and uses all of the CPU.
+- If another tool exits with code 132, assume it needs AVX2. Look for a "baseline" or non-AVX2 build, or build it from source.
+- The type checker runs natively and needs no workaround.
+
+### The Windows installer is built on GitHub Actions
+
+The dev machine is Linux, so do not build the Windows installer there. The [Windows installer workflow](./.github/workflows/windows-installer.yml) builds it on a Windows runner, which is free because this repository is public.
+
+| To get                   | Do this                                                                | Where it ends up                                |
+| ------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------- |
+| A test build of a branch | `gh workflow run windows-installer.yml --ref <branch>`                 | The run's `windows-installer` artifact          |
+| A release                | Push a version tag, such as `git tag v1.2.3 && git push origin v1.2.3` | The same artifact, and the tag's GitHub release |
+
+Normal pushes do not build it. GitHub only offers the manual run once the workflow file is on the default branch. The installer is unsigned, so Windows SmartScreen warns before it runs.
+
 ## Contributing
 
 We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
