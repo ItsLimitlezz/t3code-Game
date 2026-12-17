@@ -90,6 +90,12 @@ export function cliReleaseChannelOf(version: string): CliReleaseChannel {
   return channel === "nightly" || channel === "preview" ? channel : "stable";
 }
 
+/** The upstream release a handheld build such as `0.1.16-handheld.2` is based on. Servers and CLI
+ * archives are only published under that version. Any other version is returned as is. */
+export function upstreamReleaseVersion(version: string): string {
+  return version.replace(/-handheld\.\d+$/, "");
+}
+
 /** Whether updating between these versions crosses Stable and Nightly. Preview builds cross nothing.
  * Hosts refuse a crossing outside a track switch, which checks the database first. */
 export function crossesReleaseTrack(fromVersion: string, toVersion: string): boolean {

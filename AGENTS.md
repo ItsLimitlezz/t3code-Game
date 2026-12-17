@@ -92,7 +92,8 @@ These are this fork's rules, and the README has the [same section](README.md#dev
 
 - [windows-installer.yml](.github/workflows/windows-installer.yml) runs on a Windows runner, on `v*` tags and on demand (`gh workflow run windows-installer.yml --ref <branch>`). Do not make it run on every push.
 - The installer is the run's `windows-installer` artifact. Tag runs also attach it to the GitHub release.
-- Starting a run needs pushed code, and a tag publishes a release. Do neither unless the developer asks.
+- Installed apps update from the latest release. Tag it `v<version>-handheld.<number>`: `<version>` from `apps/desktop/package.json` unchanged, `<number>` one higher than the last tag for that version. Any other version breaks updates or connections to other machines.
+- Starting a run needs pushed code, and a tag publishes a release to every installed app. Do neither unless the developer asks.
 
 ## Verifying
 

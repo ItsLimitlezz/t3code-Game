@@ -15,6 +15,7 @@ import {
   type DirectoryRecord,
 } from "@electron/asar";
 
+import { upstreamReleaseVersion } from "@t3tools/shared/cliRelease";
 import { fromYaml } from "@t3tools/shared/schemaYaml";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { clerkFrontendApiHostnameFromPublishableKey } from "@t3tools/shared/relayAuth";
@@ -2853,7 +2854,8 @@ export const resolveGitHubPublishConfig = Effect.fn("resolveGitHubPublishConfig"
     owner,
     repo,
     releaseType: updateChannel === "nightly" ? "prerelease" : "release",
-    ...(updateChannel === "nightly" ? { channel: "nightly" as const } : {}),
+    // Without a channel, electron-builder names the feed after the version's prerelease tag.
+    channel: updateChannel,
   };
 });
 
@@ -3982,7 +3984,12 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
 
   if (!options.skipBuild) {
     yield* Effect.log("[desktop-artifact] Building desktop/server/web artifacts...");
-    yield* buildDesktopBundlesUnlocked(repoRoot, appVersion, options.verbose);
+    // Other machines compare these bundles' version with theirs, so it names the upstream release.
+    yield* buildDesktopBundlesUnlocked(
+      repoRoot,
+      upstreamReleaseVersion(appVersion),
+      options.verbose,
+    );
   }
 
   const requiredBuildInputs = [

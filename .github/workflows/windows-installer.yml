@@ -110,7 +110,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          args=(--verify-tag --title "$TAG" --notes "")
-          if [[ "$TAG" == *-* ]]; then args+=(--prerelease); fi
+          notes="Unofficial fork build for handheld PCs (ROG Ally, Steam Deck). Not affiliated with or endorsed by T3 Tools, Inc. Official releases: https://github.com/pingdotgg/t3code/releases"
+          args=(--verify-tag --title "Handheld ${TAG#v} (unofficial)" --notes "$notes")
+          # The app only updates to the release GitHub marks as latest.
+          if [[ "$TAG" =~ -handheld\.[0-9]+$ ]]; then
+            args+=(--latest)
+          else
+            args+=(--prerelease)
+          fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" "${args[@]}"
           gh release upload "$TAG" release/* --clobber

@@ -19,6 +19,7 @@ import { buildThreadRouteParams } from "~/threadRoutes";
 import { formatShortTimestamp } from "~/timestampFormat";
 
 import { HandheldHintBar } from "./HandheldHintBar";
+import { HandheldUpdateButton } from "./HandheldUpdateButton";
 import { HandheldTalkOverlay } from "./HandheldTalkOverlay";
 import { HandheldWheel } from "./HandheldWheel";
 import {
@@ -163,6 +164,7 @@ function HandheldTopBar({
 }) {
   const gt = useGT();
   const isDraft = useThreadRouteTarget()?.kind === "draft";
+  const boardOpen = useHandheldStore((state) => state.layer === "board");
   return (
     <header
       className={cn(
@@ -206,6 +208,7 @@ function HandheldTopBar({
       >
         <PadGlyph button="rb" />
       </button>
+      {boardOpen ? null : <HandheldUpdateButton />}
       <SystemStatus />
     </header>
   );
@@ -286,28 +289,31 @@ function HandheldBoard({
       data-handheld-board
       role="region"
       aria-label={gt`All threads`}
-      className="absolute inset-x-0 top-14 bottom-12 z-48 grid grid-cols-3 gap-5 bg-background px-6 pt-1 pb-4"
+      className="absolute inset-x-0 top-14 bottom-12 z-48 flex flex-col gap-3 bg-background px-6 pt-1 pb-4"
     >
-      {lanes.map(({ lane, title, empty }) => {
-        const entries = threads.filter((entry) => entry.lane === lane);
-        return (
-          <section key={lane} aria-label={title} className="flex min-h-0 flex-col gap-2">
-            <h2 className="flex items-center gap-2 px-1 font-medium text-muted-foreground text-sm">
-              <StatusDot lane={lane} />
-              {title}
-            </h2>
-            <div className="-m-1 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-1 [scrollbar-width:none]">
-              {entries.length === 0 ? (
-                <p className="px-1 py-2 text-muted-foreground text-sm">{empty}</p>
-              ) : (
-                entries.map((entry) => (
-                  <ThreadCard key={entry.key} entry={entry} onOpen={() => onOpenThread(entry)} />
-                ))
-              )}
-            </div>
-          </section>
-        );
-      })}
+      <HandheldUpdateButton />
+      <div className="grid min-h-0 flex-1 grid-cols-3 gap-5">
+        {lanes.map(({ lane, title, empty }) => {
+          const entries = threads.filter((entry) => entry.lane === lane);
+          return (
+            <section key={lane} aria-label={title} className="flex min-h-0 flex-col gap-2">
+              <h2 className="flex items-center gap-2 px-1 font-medium text-muted-foreground text-sm">
+                <StatusDot lane={lane} />
+                {title}
+              </h2>
+              <div className="-m-1 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-1 [scrollbar-width:none]">
+                {entries.length === 0 ? (
+                  <p className="px-1 py-2 text-muted-foreground text-sm">{empty}</p>
+                ) : (
+                  entries.map((entry) => (
+                    <ThreadCard key={entry.key} entry={entry} onOpen={() => onOpenThread(entry)} />
+                  ))
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

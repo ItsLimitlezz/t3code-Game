@@ -60,3 +60,7 @@ Under **Settings → Appearance → Handheld**:
 
 - **Handheld text size**: **Compact** fits about a quarter more on a 1080p screen such as the ROG Ally's. The Steam Deck always uses **Large**.
 - **Colored buttons**: Shows **A**, **B**, **X**, and **Y** in green, red, blue, and yellow.
+
+## Updates
+
+T3 Code downloads new versions by itself. When one is ready, **Restart to update** appears at the top of the screen. Tap it, or press **View** and select it with the D-pad.

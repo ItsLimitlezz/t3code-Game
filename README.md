@@ -122,10 +122,17 @@ vp run oxc:build                     # once, and again after any of them is upgr
 
 The dev machine is Linux, so do not build the Windows installer there. The [Windows installer workflow](./.github/workflows/windows-installer.yml) builds it on a Windows runner, which is free because this repository is public.
 
-| To get                   | Do this                                                                | Where it ends up                                |
-| ------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------- |
-| A test build of a branch | `gh workflow run windows-installer.yml --ref <branch>`                 | The run's `windows-installer` artifact          |
-| A release                | Push a version tag, such as `git tag v1.2.3 && git push origin v1.2.3` | The same artifact, and the tag's GitHub release |
+| To get                   | Do this                                                                                        | Where it ends up                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| A test build of a branch | `gh workflow run windows-installer.yml --ref <branch>`                                         | The run's `windows-installer` artifact          |
+| A release                | Push a version tag, such as `git tag v0.1.16-handheld.1 && git push origin v0.1.16-handheld.1` | The same artifact, and the tag's GitHub release |
+
+Installed apps update themselves from this repository's latest release. They check every hour, download it in the background, and then show **Restart to update**. Artifacts never reach them.
+
+Name a release `v<version>-handheld.<number>`:
+
+- `<version>` is the one in `apps/desktop/package.json`, which is the upstream release this fork is based on. Other computers compare it with their own, so a version upstream never published would make the app ask them to install something that does not exist.
+- `<number>` goes up by one for each release, and starts at 1 again when `<version>` changes. The app ignores a release with a lower version than its own.
 
 Normal pushes do not build it. GitHub only offers the manual run once the workflow file is on the default branch. The installer is unsigned, so Windows SmartScreen warns before it runs.
 
