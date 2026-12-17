@@ -29,6 +29,8 @@ interface HandheldState {
   /** A focused control A would press, as opposed to a text field or nothing. */
   readonly canSelect: boolean;
   readonly hasDraft: boolean;
+  /** Browsers report a controller only after one of its buttons is pressed. */
+  readonly padConnected: boolean;
 }
 
 export const useHandheldStore = create<HandheldState>(() => ({
@@ -39,4 +41,5 @@ export const useHandheldStore = create<HandheldState>(() => ({
   scene: "chat",
   canSelect: false,
   hasDraft: false,
+  padConnected: false,
 }));

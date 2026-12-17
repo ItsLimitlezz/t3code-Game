@@ -45,7 +45,7 @@ export function sendKey(key: string, target: Element = document.activeElement ??
   return handled;
 }
 
-function isTextField(element: Element | null): element is HTMLElement {
+export function isTextField(element: Element | null): element is HTMLElement {
   return (
     element instanceof HTMLElement &&
     (element.isContentEditable ||

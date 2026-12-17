@@ -9,7 +9,7 @@ Prefer the thread sidebar? Switch **Settings → Appearance → Handheld → Lay
 The controller has to reach T3 Code as a gamepad, not as a mouse and keyboard.
 
 - **Steam Deck**: In Desktop Mode, [install T3 Code](./install.md), then add it to Steam with **Add a Non-Steam Game**. Start it from Gaming Mode with a **Gamepad** controller layout. Press **Steam + X** for the on-screen keyboard.
-- **ROG Ally**: Install the Windows app. In Command Center, set the control mode to **Gamepad**.
+- **ROG Ally**: Install the Windows app. In Command Center, set the control mode to **Gamepad**. In any other mode, the buttons type keys, open the Windows keyboard, and are not seen as a controller. The bar at the bottom says when no controller is found. To type with the on-screen keyboard, tap a text box.
 - **In a browser**: Open T3 Code and press any button so the browser notices the controller.
 
 Set up [voice input](./voice-input.md) before your first recording. Without it, the right trigger can't record.

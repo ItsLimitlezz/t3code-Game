@@ -1,4 +1,4 @@
-import { useGT } from "gt-react";
+import { T, useGT } from "gt-react";
 import type { RefObject } from "react";
 
 import { useClientSettings } from "~/hooks/useSettings";
@@ -108,12 +108,22 @@ export function HandheldHintBar({ controllerRef }: { controllerRef: ControllerRe
   const gt = useGT();
   const scene = useHandheldStore((state) => state.scene);
   const hints = useSceneHints(scene);
+  const padConnected = useHandheldStore((state) => state.padConnected);
   const showsShortcuts = scene !== "talk" && scene !== "wheel" && scene !== "layer";
   return (
     <footer className="relative z-61 order-2 flex h-12 shrink-0 items-center gap-1 border-t bg-background px-3 text-muted-foreground text-sm">
-      {hints.map((hint) => (
-        <HintButton key={hint.button} hint={hint} controllerRef={controllerRef} />
-      ))}
+      {padConnected ? (
+        hints.map((hint) => (
+          <HintButton key={hint.button} hint={hint} controllerRef={controllerRef} />
+        ))
+      ) : (
+        <p className="min-w-0 truncate px-2.5">
+          <T>
+            No controller found. Press any button. On a ROG Ally, first set Control mode to Gamepad
+            in Command Center.
+          </T>
+        </p>
+      )}
       {showsShortcuts ? (
         <div className="ms-auto flex items-center gap-1">
           <button

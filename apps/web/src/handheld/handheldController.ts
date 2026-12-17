@@ -16,6 +16,7 @@ import {
 import { useHandheldStore, type HandheldScene } from "./handheldStore";
 import { handheldTarget, subscribeHandheldTargets } from "./handheldTargets";
 import { activateFocused, moveFocus, scrollBy, sendKey, topLayer } from "./spatialNavigation";
+import { startTouchKeyboardGuard } from "./touchKeyboard";
 
 const HOLD_TO_CONFIRM_MS = 560;
 const SCENE_REFRESH_MS = 200;
@@ -482,6 +483,7 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
   document.addEventListener("focusin", refreshSceneSoon);
   document.addEventListener("focusout", refreshSceneSoon);
   const unsubscribeTargets = subscribeHandheldTargets(refreshSceneSoon);
+  const stopTouchKeyboardGuard = startTouchKeyboardGuard();
   const stopInput = startGamepadInput({
     press: (button, repeat) => {
       markPadInput();
@@ -491,6 +493,7 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
     sticks,
     interrupt,
     connectedChange: (connected) => {
+      store.setState({ padConnected: connected });
       if (!connected) root.removeAttribute("data-pad-input");
     },
   });
@@ -505,6 +508,7 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
       stopInput();
       interrupt();
       unsubscribeTargets();
+      stopTouchKeyboardGuard();
       window.removeEventListener("pointerdown", leavePad, true);
       window.removeEventListener("keydown", leavePad, true);
       document.removeEventListener("focusin", refreshSceneSoon);
