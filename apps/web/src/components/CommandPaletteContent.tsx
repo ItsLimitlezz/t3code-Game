@@ -2,6 +2,7 @@ import { T } from "gt-react";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, type RefObject } from "react";
 
+import { useHandheldMode } from "../handheld/handheldMode";
 import { Command, CommandFooter, CommandInput, CommandPanel } from "./ui/command";
 import { Kbd, KbdGroup } from "./ui/kbd";
 
@@ -62,6 +63,8 @@ export function CommandPaletteContent({
   testId,
   ...commandProps
 }: CommandPaletteContentProps) {
+  // The handheld hint bar already names the controller buttons.
+  const showFooter = !useHandheldMode() || Boolean(footerTrailing);
   return (
     <div className="contents" data-testid={testId}>
       <Command {...commandProps}>
@@ -88,40 +91,42 @@ export function CommandPaletteContent({
         >
           {children}
         </CommandPanel>
-        <CommandFooter className="max-sm:flex-col max-sm:items-start">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-            <KbdGroup>
-              <Kbd>
-                <ArrowUpIcon />
-              </Kbd>
-              <Kbd>
-                <ArrowDownIcon />
-              </Kbd>
-              <span>
-                <T>Navigate</T>
-              </span>
-            </KbdGroup>
-            {footerActionLabel !== undefined ? (
+        {showFooter ? (
+          <CommandFooter className="max-sm:flex-col max-sm:items-start">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
               <KbdGroup>
-                <Kbd>Enter</Kbd>
-                <span>{footerActionLabel}</span>
-              </KbdGroup>
-            ) : null}
-            {showBackHint ? (
-              <KbdGroup>
-                <Kbd>Backspace</Kbd>
+                <Kbd>
+                  <ArrowUpIcon />
+                </Kbd>
+                <Kbd>
+                  <ArrowDownIcon />
+                </Kbd>
                 <span>
-                  <T>Back</T>
+                  <T>Navigate</T>
                 </span>
               </KbdGroup>
-            ) : null}
-            <KbdGroup>
-              <Kbd>Esc</Kbd>
-              <span>{escapeLabel ?? <T>Close</T>}</span>
-            </KbdGroup>
-          </div>
-          {footerTrailing}
-        </CommandFooter>
+              {footerActionLabel !== undefined ? (
+                <KbdGroup>
+                  <Kbd>Enter</Kbd>
+                  <span>{footerActionLabel}</span>
+                </KbdGroup>
+              ) : null}
+              {showBackHint ? (
+                <KbdGroup>
+                  <Kbd>Backspace</Kbd>
+                  <span>
+                    <T>Back</T>
+                  </span>
+                </KbdGroup>
+              ) : null}
+              <KbdGroup>
+                <Kbd>Esc</Kbd>
+                <span>{escapeLabel ?? <T>Close</T>}</span>
+              </KbdGroup>
+            </div>
+            {footerTrailing}
+          </CommandFooter>
+        ) : null}
       </Command>
     </div>
   );

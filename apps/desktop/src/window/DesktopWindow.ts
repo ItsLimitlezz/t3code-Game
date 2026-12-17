@@ -1195,6 +1195,11 @@ export const make = Effect.gen(function* () {
       pendingMainReveals.delete(window);
       window.webContents.setBackgroundThrottling(true);
       if (persistedSettings.mainWindowMaximized) window.maximize();
+      const { interfaceMode } = Option.getOrElse(
+        yield* clientSettings.get.pipe(Effect.orElseSucceed(() => Option.none())),
+        () => DEFAULT_CLIENT_SETTINGS,
+      );
+      if (interfaceMode === "handheld") window.setFullScreen(true);
       yield* electronWindow.reveal(window);
       yield* dismissConnectingSplash;
     });

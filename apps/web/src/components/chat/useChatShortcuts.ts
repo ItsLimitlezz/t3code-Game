@@ -9,6 +9,8 @@ import {
   resolveShortcutCommand,
   type ShortcutMatchContext,
 } from "../../keybindings";
+import { registerHandheldTarget } from "../../handheld/handheldTargets";
+import { useStableCallback } from "../../hooks/useStableCallback";
 import { isEditableFocused } from "../../lib/editableFocus";
 import { eventDocument, isElementOfAnyWindow, useOwnerWindow } from "../../lib/ownerWindow";
 import { isTerminalCloseConfirmPending } from "../../lib/terminalCloseConfirm";
@@ -337,6 +339,21 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
     event.preventDefault();
     event.stopPropagation();
   });
+  const runCommand = useStableCallback((command: KeybindingCommand) => {
+    const run =
+      input.commands[command] ??
+      composerShortcutCommands(input.composerRef, input.branchToolbarRef)[command] ??
+      input.fallback(command);
+    if (!run) return false;
+    return run({ event: new KeyboardEvent("keydown"), terminalFocusOwner: null }) !== false;
+  });
+  const takesControllerCommands = input.enabled && !embedded && view === window;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- offers this chat's commands to controller buttons while it is the one shown
+  useEffect(
+    () =>
+      takesControllerCommands ? registerHandheldTarget("chat", { run: runCommand }) : undefined,
+    [runCommand, takesControllerCommands],
+  );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- attaches window capture shortcut/popup-owner listeners and pane/window bubble find-dismissal listeners
   useEffect(() => {
     const pane = embedded

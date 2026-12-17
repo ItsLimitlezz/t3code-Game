@@ -92,6 +92,7 @@ import { useClientSettings } from "../hooks/useSettings";
 import { getFileMetadataQueryAtom } from "../hooks/useFileMetadata";
 import { FileMetadataThreadContext } from "../hooks/FileMetadataThreadProvider";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useHandheldTextScale } from "../handheld/handheldMode";
 import { attachedTerminalSessionAtom } from "../state/terminalSessions";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { serverEnvironment } from "../state/server";
@@ -673,12 +674,16 @@ function TerminalSessionViewport({
       terminal: settings.fontFamilyTerminal,
     }),
   );
+  const handheldTextScale = useHandheldTextScale();
   const terminalFontSize = useClientSettings((settings) =>
-    resolveTerminalFontSizePreference({
-      advanced: advancedTypography,
-      code: settings.fontSizeCode,
-      terminal: settings.fontSizeTerminal,
-    }),
+    Math.round(
+      handheldTextScale *
+        resolveTerminalFontSizePreference({
+          advanced: advancedTypography,
+          code: settings.fontSizeCode,
+          terminal: settings.fontSizeTerminal,
+        }),
+    ),
   );
   const terminalFontRef = useRef({ family: terminalFontFamily, size: terminalFontSize });
   // Keyed by the launch (see TerminalViewport), so the atom is fixed for this surface.

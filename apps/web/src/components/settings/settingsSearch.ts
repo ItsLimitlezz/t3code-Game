@@ -408,6 +408,36 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "interface-mode",
+    title: msg("Layout"),
+    to: "/settings/appearance",
+    searchTerms: [msg("handheld desktop mode controller gamepad Steam Deck ROG Ally sidebar")],
+  },
+  {
+    id: "handheld-text-size",
+    title: msg("Handheld text size"),
+    to: "/settings/appearance",
+    searchTerms: [msg("large compact small font scale 1080p")],
+  },
+  {
+    id: "handheld-talk-release",
+    title: msg("When you let go of the talk trigger"),
+    to: "/settings/appearance",
+    searchTerms: [msg("push to talk right trigger voice dictation auto send draft")],
+  },
+  {
+    id: "handheld-color-buttons",
+    title: msg("Colored buttons"),
+    to: "/settings/appearance",
+    searchTerms: [msg("ABXY color controller accessibility")],
+  },
+  {
+    id: "handheld-fullscreen",
+    title: msg("Full screen"),
+    to: "/settings/appearance",
+    searchTerms: [msg("fullscreen window kiosk")],
+  },
+  {
     id: "chat-width",
     title: msg("Chat width"),
     to: "/settings/appearance",

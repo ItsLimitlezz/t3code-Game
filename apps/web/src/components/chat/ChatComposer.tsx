@@ -441,6 +441,10 @@ export interface ChatComposerHandle {
   /** Stops the running turn through the visible Stop button; false when none is mounted. */
   requestStop: () => boolean;
   isCaretAtStart: () => boolean;
+  /** Sends as the send button would; while dictating, once the words are in. */
+  submit: () => void;
+  /** Empties the composer: the text and everything attached to it. */
+  clearDraft: () => void;
   compactContext: () => void;
   readSnapshot: () => {
     value: string;
@@ -2250,7 +2254,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     !canOperateThread ||
     environmentUnavailable !== null ||
     projectSelectionRequired ||
-    isComposerApprovalState ||
     activePendingIsResponding ||
     activePendingProgress?.activeQuestion?.allowCustomAnswer === false;
   const openDraftRoute = () =>
@@ -4338,6 +4341,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         const stop = (isComposerCollapsedMobile ? collapsedStopRef : footerStopRef).current;
         stop?.requestStop();
         return stop !== null;
+      },
+      submit: () => submitComposerRef.current(),
+      clearDraft: () => {
+        applyPromptReplacementStable(0, promptRef.current.length, "", {
+          focusEditorAfterReplace: false,
+        });
+        useComposerDraftStore.getState().clearComposerContent(attachmentDraftTarget);
       },
       isCaretAtStart: () => {
         const range = composerEditorRef.current?.readSelectionRange();

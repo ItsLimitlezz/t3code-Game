@@ -39,6 +39,8 @@ import {
   usePanelAnimationSettings,
   usePanelNavigationSuppression,
 } from "../panelAnimations";
+import { HandheldShell } from "../handheld/HandheldShell";
+import { useHandheldMode } from "../handheld/handheldMode";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
@@ -428,6 +430,7 @@ export function AppSidebarLayout({
   showSidebar?: boolean;
 }) {
   const gt = useGT();
+  const handheld = useHandheldMode();
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({
     observedKey: null,
@@ -482,7 +485,7 @@ export function AppSidebarLayout({
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
-        {showSidebar ? (
+        {showSidebar && !handheld ? (
           <>
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
             <Sidebar
@@ -509,10 +512,19 @@ export function AppSidebarLayout({
             </Sidebar>
           </>
         ) : null}
-        {children}
+        {/* One wrapper in both layouts, so resizing across the handheld breakpoint keeps the page. */}
+        <div className={handheld ? "relative flex min-w-0 flex-1 flex-col" : "contents"}>
+          {handheld ? <HandheldShell showThreads={showSidebar} /> : null}
+          <div
+            data-handheld-main={handheld ? "" : undefined}
+            className={handheld ? "order-1 flex min-h-0 min-w-0 flex-1 *:h-full!" : "contents"}
+          >
+            {children}
+          </div>
+        </div>
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
-        <SidebarControl showSidebar={showSidebar} />
+        <SidebarControl showSidebar={showSidebar && !handheld} />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

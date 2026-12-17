@@ -14,6 +14,8 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import type { Unresolved } from "~/i18n/messages";
+import { HandheldApprovalActions } from "../../handheld/HandheldApprovalActions";
+import { useHandheldMode } from "../../handheld/handheldMode";
 import { useEnvironmentScope } from "../../state/session";
 
 interface ComposerPendingApprovalActionsProps {
@@ -56,6 +58,7 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
 }: ComposerPendingApprovalActionsProps) {
   const gt = useGT();
   const m = useMessages();
+  const handheld = useHandheldMode();
   const canRememberApproval = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
   // Provider options carry server-authored labels; only the built-in defaults are translated.
   const options: ReadonlyArray<ProviderApprovalOption> =
@@ -70,6 +73,19 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
       option.decision !== "accept" &&
       (option.scope !== "project" || canRememberApproval),
   );
+
+  if (handheld && options.some((option) => option.decision === "accept")) {
+    const respond = (decision: ProviderApprovalDecision) => {
+      if (!disabled && !isResponding && canRespond) void onRespondToApproval(requestId, decision);
+    };
+    return (
+      <HandheldApprovalActions
+        options={options}
+        disabled={disabled || isResponding || !canRespond}
+        onRespond={respond}
+      />
+    );
+  }
 
   return (
     <>

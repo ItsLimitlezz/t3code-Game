@@ -10,6 +10,7 @@ import {
 import { useGT } from "gt-react";
 import type { Ref } from "react";
 
+import { useHandheldTextScale } from "~/handheld/handheldMode";
 import { DIFF_SURFACE_THEME_UNSAFE_CSS } from "~/lib/diffRendering";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 
@@ -103,12 +104,12 @@ export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
   border-bottom-color: transparent !important;
   align-items: center !important;
   font-family: var(--font-sans) !important;
-  font-size: 12px !important;
+  font-size: calc(12px * var(--handheld-text-scale, 1)) !important;
   line-height: 1 !important;
   /* Collapsed items are never remeasured: the painted header must match diffHeaderHeight.
      Center controls in that height instead of adding padding to their intrinsic height. */
-  height: 32px !important;
-  min-height: 32px !important;
+  height: var(--diff-header-height, 32px) !important;
+  min-height: var(--diff-header-height, 32px) !important;
   padding-block: 0 !important;
   padding-inline: 8px 12px !important;
 }
@@ -237,6 +238,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   ...props
 }: StyledDiffCodeViewProps<LAnnotation>) {
   const gt = useGT();
+  const textScale = useHandheldTextScale();
   // The change bars are colour alone; this names each changed line for screen readers.
   const lineKindCss = `[data-indicators="bars"] [data-line][data-line-type="change-deletion"]::before {
   content: "" / ${JSON.stringify(gt({ context: "diff line, read by screen readers" })`Removed`)};
@@ -260,7 +262,8 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
             ? `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}\n${unsafeCSSExtra}`
             : `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}`,
           itemMetrics: {
-            diffHeaderHeight: 32,
+            lineHeight: Math.round(20 * textScale),
+            diffHeaderHeight: Math.round(32 * textScale),
             hunkSeparatorHeight: 24,
             // Zero both spacing and paddingTop; Pierre's expanded-file fallback otherwise adds an 8px header
             // gap.

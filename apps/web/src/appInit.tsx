@@ -60,6 +60,11 @@ import { environmentProjects } from "./state/projects";
 import { primaryRelayTracingAllowedAtom, primaryServerConfigAtom } from "./state/server";
 import { environmentShell } from "./state/shell";
 import { startWorkspaceFocus } from "./lib/workspaceFocus";
+import {
+  applyHandheldTextScale,
+  isHandheldActive,
+  readHandheldTextScale,
+} from "./handheld/handheldMode";
 import { startI18n, whenLocaleReady } from "./i18n/runtime";
 import { guardDomAgainstPageTranslation } from "./lib/pageTranslationGuard";
 import { registerOpenFavoriteEditorCommand } from "./components/chat/OpenInPickerShortcut";
@@ -71,6 +76,7 @@ function startClientAppearance(): void {
   const root = document.documentElement;
   let applied: ClientSettings | null = null;
   let appliedSeparateFonts: boolean | null = null;
+  let appliedTextScale: number | null = null;
   const apply = () => {
     const settings = getClientSettings();
     const previous = applied;
@@ -82,6 +88,12 @@ function startClientAppearance(): void {
     );
     const previousSeparateFonts = appliedSeparateFonts;
     appliedSeparateFonts = separateFonts;
+    const handheld = isHandheldActive(settings);
+    root.toggleAttribute("data-handheld", handheld);
+    const textScale = readHandheldTextScale(settings);
+    const previousTextScale = appliedTextScale;
+    appliedTextScale = textScale;
+    if (previousTextScale !== textScale) applyHandheldTextScale(root, textScale);
     if (previous?.diffColorScheme !== settings.diffColorScheme) {
       root.dataset.diffColorScheme = settings.diffColorScheme;
     }
@@ -110,7 +122,8 @@ function startClientAppearance(): void {
       previous.fontSizePrompt !== settings.fontSizePrompt ||
       previous.fontSizeCode !== settings.fontSizeCode ||
       previous.fontSmoothing !== settings.fontSmoothing ||
-      previousSeparateFonts !== separateFonts
+      previousSeparateFonts !== separateFonts ||
+      previousTextScale !== textScale
     ) {
       applyAppearanceFontVariables(root, {
         sans: settings.fontFamilySans,
@@ -121,11 +134,13 @@ function startClientAppearance(): void {
         sizeCode: settings.fontSizeCode,
         smoothing: settings.fontSmoothing,
         separate: separateFonts,
+        scale: textScale,
       });
     }
   };
   subscribeClientSettings(apply);
   subscribeLocalStorageKey(TYPOGRAPHY_ADVANCED_STORAGE_KEY, apply);
+  window.addEventListener("resize", apply);
   apply();
 }
 

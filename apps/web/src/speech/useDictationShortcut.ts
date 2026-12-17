@@ -57,18 +57,44 @@ type ShortcutInput = {
 type ShortcutTargets = Map<symbol, () => ShortcutInput>;
 const targetsByWindow = new WeakMap<Window, ShortcutTargets>();
 
-function ownsShortcut(targets: ShortcutTargets, id: symbol, view: Window) {
+function shortcutOwner(targets: ShortcutTargets, view: Window): symbol | undefined {
   const entries = [...targets];
   const busy = entries.find(([, read]) => {
     const phase = read().speech.state.phase;
     return phase !== "idle" && phase !== "error";
   });
-  if (busy) return busy[0] === id;
+  if (busy) return busy[0];
   const focused =
     entries.find(([, read]) => read().ownsFocus?.()) ??
     entries.find(([, read]) => read().targetRef?.current?.contains(view.document.activeElement));
-  if (focused) return focused[0] === id;
-  return entries.find(([, read]) => !read().targetRef && !read().ownsFocus)?.[0] === id;
+  if (focused) return focused[0];
+  return entries.find(([, read]) => !read().targetRef && !read().ownsFocus)?.[0];
+}
+
+const ownsShortcut = (targets: ShortcutTargets, id: symbol, view: Window) =>
+  shortcutOwner(targets, view) === id;
+
+/** The editor the dictation chord would record into right now, for inputs other than the keyboard. */
+export function activeDictationTarget(view: Window = window): {
+  readonly id: symbol;
+  readonly speech: SpeechActions;
+  readonly disabled: boolean;
+  /** The editor that holds the keyboard, rather than the composer standing in for it. */
+  readonly focused: boolean;
+} | null {
+  const targets = targetsByWindow.get(view);
+  const id = targets && shortcutOwner(targets, view);
+  const input = id === undefined ? undefined : targets?.get(id)?.();
+  return id === undefined || !input
+    ? null
+    : {
+        id,
+        speech: input.speech,
+        disabled: input.disabled,
+        focused:
+          input.targetRef?.current?.contains(view.document.activeElement) === true ||
+          input.ownsFocus?.() === true,
+      };
 }
 
 const targetScope = (field: HTMLElement | null | undefined) =>

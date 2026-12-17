@@ -67,6 +67,8 @@ export interface AppearanceFontPreferences {
   readonly sizeCode: number;
   readonly smoothing: boolean;
   readonly separate: boolean;
+  /** Applied after the size limits: the handheld layout enlarges every chosen size together. */
+  readonly scale?: number;
 }
 
 /** Interface size sets the root; prompt and code use pixels to avoid double scaling. */
@@ -98,14 +100,15 @@ export function applyAppearanceFontVariables(
     root.style.setProperty("--list-marker-sans", `${(markerWidth / PROBE_FONT_SIZE).toFixed(3)}em`);
   }
 
-  root.style.fontSize = `${clampInterfaceFontSize(preferences.sizeInterface)}px`;
+  const scaled = (size: number) => `${Math.round(size * (preferences.scale ?? 1) * 10) / 10}px`;
+  root.style.fontSize = scaled(clampInterfaceFontSize(preferences.sizeInterface));
   root.style.setProperty(
     "--font-size-prompt",
-    preferences.separate ? `${clampPromptFontSize(preferences.sizePrompt)}px` : "var(--text-sm)",
+    preferences.separate ? scaled(clampPromptFontSize(preferences.sizePrompt)) : "var(--text-sm)",
   );
-  const code = clampCodeFontSize(preferences.sizeCode);
-  root.style.setProperty("--font-size-code", `${code}px`);
-  root.style.setProperty("--diffs-font-size", `${code}px`);
+  const code = scaled(clampCodeFontSize(preferences.sizeCode));
+  root.style.setProperty("--font-size-code", code);
+  root.style.setProperty("--diffs-font-size", code);
 
   if (preferences.smoothing) {
     root.style.setProperty("-webkit-font-smoothing", "antialiased");

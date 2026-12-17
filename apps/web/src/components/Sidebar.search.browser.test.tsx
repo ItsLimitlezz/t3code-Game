@@ -45,6 +45,7 @@ async function openSearchApp(history: ReadonlyArray<string> = []) {
   stack.use(installFakeEnvironment([first, second]));
   __setClientSettingsForTests({
     ...DEFAULT_CLIENT_SETTINGS,
+    interfaceMode: "desktop",
     onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
   });
   stack.use(

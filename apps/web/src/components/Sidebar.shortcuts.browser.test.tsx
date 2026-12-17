@@ -49,6 +49,7 @@ it("keeps custom thread shortcuts working after the composer takes focus", async
   using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
   __setClientSettingsForTests({
     ...DEFAULT_CLIENT_SETTINGS,
+    interfaceMode: "desktop",
     onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
   });
   await page.viewport(1400, 900);

@@ -406,6 +406,17 @@ export type ModelPreferences = {
 export const VoiceShortcutMode = Schema.Literals(["auto", "hold", "toggle"]);
 export type VoiceShortcutMode = typeof VoiceShortcutMode.Type;
 
+/** `handheld` is the full-screen controller layout for devices such as Steam Deck and ROG Ally. */
+export const InterfaceMode = Schema.Literals(["handheld", "desktop"]);
+export type InterfaceMode = typeof InterfaceMode.Type;
+
+export const HandheldTextSize = Schema.Literals(["large", "compact"]);
+export type HandheldTextSize = typeof HandheldTextSize.Type;
+
+/** What letting go of the talk trigger does: leave the words in the composer, or send them. */
+export const HandheldTalkRelease = Schema.Literals(["review", "send"]);
+export type HandheldTalkRelease = typeof HandheldTalkRelease.Type;
+
 export const VoiceMicrophoneEntry = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("default") }),
   Schema.Struct({ kind: Schema.Literal("device"), deviceId: Schema.String, label: Schema.String }),
@@ -628,6 +639,16 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
   voiceShortcutMode: VoiceShortcutMode.pipe(Schema.withDecodingDefault(Effect.succeed("auto"))),
+  interfaceMode: InterfaceMode.pipe(
+    Schema.withDecodingDefault(Effect.succeed("handheld" as const)),
+  ),
+  handheldTextSize: HandheldTextSize.pipe(
+    Schema.withDecodingDefault(Effect.succeed("large" as const)),
+  ),
+  handheldTalkRelease: HandheldTalkRelease.pipe(
+    Schema.withDecodingDefault(Effect.succeed("review" as const)),
+  ),
+  handheldColorButtons: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   readAloud: ReadAloudPreference,
   speechLanguage: SpeechLanguage.pipe(Schema.withDecodingDefault(Effect.succeed("auto"))),
   speechTranslateToEnglish: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),

@@ -502,6 +502,16 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Diff colors`]
       : []),
     ...(settings.chatWidth !== DEFAULT_UNIFIED_SETTINGS.chatWidth ? [gt`Chat width`] : []),
+    ...(settings.interfaceMode !== DEFAULT_UNIFIED_SETTINGS.interfaceMode ? [gt`Layout`] : []),
+    ...(settings.handheldTextSize !== DEFAULT_UNIFIED_SETTINGS.handheldTextSize
+      ? [gt`Handheld text size`]
+      : []),
+    ...(settings.handheldTalkRelease !== DEFAULT_UNIFIED_SETTINGS.handheldTalkRelease
+      ? [gt`When you let go of the talk trigger`]
+      : []),
+    ...(settings.handheldColorButtons !== DEFAULT_UNIFIED_SETTINGS.handheldColorButtons
+      ? [gt`Colored buttons`]
+      : []),
     ...(settings.htmlPreviewWidth !== DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth
       ? [gt`HTML preview width`]
       : []),
@@ -781,6 +791,10 @@ export function useSettingsRestore(onRestored?: () => void) {
       fontSizeCode: DEFAULT_UNIFIED_SETTINGS.fontSizeCode,
       fontSizeTerminal: DEFAULT_UNIFIED_SETTINGS.fontSizeTerminal,
       fontSmoothing: DEFAULT_UNIFIED_SETTINGS.fontSmoothing,
+      interfaceMode: DEFAULT_UNIFIED_SETTINGS.interfaceMode,
+      handheldTextSize: DEFAULT_UNIFIED_SETTINGS.handheldTextSize,
+      handheldTalkRelease: DEFAULT_UNIFIED_SETTINGS.handheldTalkRelease,
+      handheldColorButtons: DEFAULT_UNIFIED_SETTINGS.handheldColorButtons,
       browserDefaultViewport: DEFAULT_UNIFIED_SETTINGS.browserDefaultViewport,
       browserDefaultZoomFactor: DEFAULT_UNIFIED_SETTINGS.browserDefaultZoomFactor,
       browserDefaultAppearance: DEFAULT_UNIFIED_SETTINGS.browserDefaultAppearance,

@@ -247,7 +247,8 @@ export function ChatCanvas({
         <div
           ref={detailsCardWidthProbeRef}
           aria-hidden
-          className="pointer-events-none invisible absolute h-0 w-(--thread-details-panel-width)"
+          // A handheld keeps the whole width for the chat, so the card always opens as a popover.
+          className="pointer-events-none invisible absolute h-0 w-(--thread-details-panel-width) in-data-handheld:w-screen"
         />
         <ChatCanvasTimelineContext value={timelineContext}>{children}</ChatCanvasTimelineContext>
       </div>

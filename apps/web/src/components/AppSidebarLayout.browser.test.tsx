@@ -1,3 +1,4 @@
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts";
 import { page, userEvent } from "vite-plus/test/browser";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -23,6 +24,7 @@ import { AppSidebarLayout } from "./AppSidebarLayout";
 
 describe("sidebar toggle shortcut", () => {
   it("leaves the key to a focused terminal when its rule excludes terminalFocus", async () => {
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, interfaceMode: "desktop" });
     await page.viewport(1280, 800);
     using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
     await using screen = await render(
@@ -45,6 +47,7 @@ describe("sidebar toggle shortcut", () => {
   });
 
   it("aligns the sidebar toggle icon with the sidebar icon column on Linux", async () => {
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, interfaceMode: "desktop" });
     await page.viewport(1280, 800);
     using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
     document.documentElement.classList.add("wco");

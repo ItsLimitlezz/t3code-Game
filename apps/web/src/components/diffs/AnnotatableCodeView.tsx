@@ -10,9 +10,11 @@ import type { CodeViewHandle, CodeViewProps } from "@pierre/diffs/react";
 import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { QuoteIcon } from "lucide-react";
-import { useEffect, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { diffChangeRanges } from "~/handheld/diffChanges";
+import { registerHandheldTarget } from "~/handheld/handheldTargets";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { fnv1a32, resolveFileDiffPath, resolveFileDiffPreviousPath } from "~/lib/diffRendering";
 import {
@@ -119,6 +121,11 @@ function DiffCommentDraftComposer({
       }}
     />
   );
+}
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {
+  if (typeof ref === "function") ref(value);
+  else if (ref) ref.current = value;
 }
 
 function annotationSide(range: SelectedLineRange): AnnotationSide {
@@ -235,6 +242,11 @@ export function AnnotatableCodeView({
     comment: ReviewCommentContext;
   } | null>(null);
   const [draftTextStore] = useState(createDraftTextStore);
+  const viewer = useRef<AnnotatableCodeViewHandle | null>(null);
+  const attachViewer = useStableCallback((handle: AnnotatableCodeViewHandle | null) => {
+    viewer.current = handle;
+    assignRef(viewerRef, handle);
+  });
 
   const filesByKey = new Map(files.map((file) => [file.fileKey, file]));
   const selectedFileDiff = selectedLines ? filesByKey.get(selectedLines.id)?.fileDiff : undefined;
@@ -420,10 +432,74 @@ export function AnnotatableCodeView({
     });
   };
 
+  const selectChange = (change: { id: string; range: SelectedLineRange } | undefined) => {
+    if (!change || draft !== null) return false;
+    if (filesByKey.get(change.id)?.collapsed) onFileCollapsedChange(change.id, false);
+    setSelectedLines(change);
+    viewer.current?.scrollTo({ type: "range", align: "center", behavior: "instant", ...change });
+    return true;
+  };
+  const moveChangeStable = useStableCallback((delta: 1 | -1) => {
+    const changes = files.flatMap((file) =>
+      diffChangeRanges(file.fileDiff).map((range) => ({ id: file.fileKey, range })),
+    );
+    const current = changes.findIndex(
+      (change) =>
+        change.id === selectedLines?.id &&
+        change.range.start === selectedLines.range.start &&
+        change.range.side === selectedLines.range.side,
+    );
+    return selectChange(changes[current === -1 ? 0 : current + delta]);
+  });
+  const moveFileStable = useStableCallback((delta: 1 | -1) => {
+    const current = files.findIndex((file) => file.fileKey === selectedLines?.id);
+    const file = files[current === -1 ? 0 : current + delta];
+    const range = file && diffChangeRanges(file.fileDiff)[0];
+    if (range) selectChange({ id: file.fileKey, range });
+    else if (file) viewer.current?.scrollTo({ type: "item", id: file.fileKey, align: "start" });
+  });
+  const commentOnSelectionStable = useStableCallback(() => {
+    if (draft !== null) return true;
+    const item = selectedLines && viewer.current?.getItem(selectedLines.id);
+    if (!item) return false;
+    beginComment(selectedLines.range, { item });
+    return true;
+  });
+  const submitDraftStable = useStableCallback(() => {
+    if (draft === null) return;
+    const text = draftTextStore.get(draft.comment.id);
+    if (text.trim()) submitEntry(draft.comment.id, text);
+  });
+  const cancelDraftStable = useStableCallback(() => {
+    if (draft !== null) removeEntry(draft.comment.id);
+  });
+  const isCommentingStable = useStableCallback(() => draft !== null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- lets controller buttons step through this diff and comment on it while it is mounted
+  useEffect(
+    () =>
+      registerHandheldTarget("diff", {
+        element: () => viewer.current?.getInstance()?.getContainerElement() ?? null,
+        isCommenting: isCommentingStable,
+        moveChange: moveChangeStable,
+        moveFile: moveFileStable,
+        beginComment: commentOnSelectionStable,
+        submitComment: submitDraftStable,
+        cancelComment: cancelDraftStable,
+      }),
+    [
+      cancelDraftStable,
+      commentOnSelectionStable,
+      isCommentingStable,
+      moveChangeStable,
+      moveFileStable,
+      submitDraftStable,
+    ],
+  );
+
   return (
     <StyledDiffCodeView<DiffCommentAnnotationGroup>
       key={codeViewKey}
-      {...(viewerRef ? { viewerRef } : {})}
+      viewerRef={attachViewer}
       {...(onScroll ? { onScroll } : {})}
       {...(className ? { className } : {})}
       {...(unsafeCSSExtra ? { unsafeCSSExtra } : {})}
