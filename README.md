@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
+  <a href="https://github.com/ItsLimitlezz/t3code-Game/releases/latest">
+    <img src="./.github/readme/handheld.webp" width="100%" alt="T3 Code's handheld layout on a ROG Ally: thread tabs along the top, a finished agent reply, and controller hints along the bottom" />
   </a>
 </p>
 
