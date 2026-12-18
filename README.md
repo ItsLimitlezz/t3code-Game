@@ -4,24 +4,46 @@
   </a>
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">T3 Code for handhelds</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
+<p align="center">An unofficial build of T3 Code made for the ROG Ally and the Steam Deck.</p>
 
 <p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
+  <a href="https://github.com/ItsLimitlezz/t3code-Game/releases/latest"><strong>Download</strong></a> ·
+  <a href="./docs/user/handheld.md">Handheld guide</a> ·
+  <a href="https://github.com/pingdotgg/t3code">Original T3 Code</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/ItsLimitlezz/t3code-Game/releases/latest">
-    <img src="./.github/readme/handheld.webp" width="100%" alt="T3 Code's handheld layout on a ROG Ally: thread tabs along the top, a finished agent reply, and controller hints along the bottom" />
+    <img src="./.github/readme/handheld.webp" width="100%" alt="T3 Code on a ROG Ally: thread tabs along the top, a finished agent reply, and controller hints along the bottom" />
   </a>
 </p>
+
+<p align="center">
+  <img src="./.github/readme/steam-deck.webp" width="100%" alt="T3 Code on a Steam Deck: the threads board sorted into needs you, working, and done" />
+</p>
+
+## What this is
+
+This is a fork of [T3 Code](https://github.com/pingdotgg/t3code) that turns it into an app you can hold. It fills the screen, and the controller does everything: no keyboard or mouse needed.
+
+The main idea is a remote control. Your agents keep running on your desktop or a server, and you check in on them from the couch. Sign in to your T3 account and the threads from all your computers show up on the handheld. You can still run agents on the handheld itself if you want.
+
+- **Hold the right trigger to talk.** Speak your prompt and let go. You can review the draft before it sends.
+- **Bumpers switch threads.** Tabs along the top show which ones need you.
+- **A board of every thread.** Press View to see what needs you, what is working, and what is done.
+- **An action wheel.** Hold the left trigger for changes, the terminal, the browser, files, commits, and the model picker.
+- **Safe approvals.** Hold A to approve a command, so a stray press can't do it.
+- **A hint bar.** The bottom of the screen always shows what each button does right now.
+- **Two text sizes.** Compact fits more on the Ally's 1080p screen. The Steam Deck uses Large.
+- **Updates itself.** New versions come from this repo's releases.
+
+See the [handheld guide](./docs/user/handheld.md) for setup and every control.
+
+**Status:** The Windows installer for the ROG Ally is on the [Releases](https://github.com/ItsLimitlezz/t3code-Game/releases/latest) page. A Steam Deck build (AppImage) is coming next. The original T3 Code team doesn't support this build, so please report problems here, not to them.
+
+## About T3 Code
 
 T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 

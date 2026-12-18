@@ -63,4 +63,4 @@ Under **Settings → Appearance → Handheld**:
 
 ## Updates
 
-T3 Code downloads new versions by itself. When one is ready, **Restart to update** appears at the top of the screen. Tap it, or press **View** and select it with the D-pad.
+T3 Code downloads new versions by itself. When one is ready, **Restart to update** appears at the top of the screen. Tap it, or press **View** and select it with the D-pad. To look for a new version yourself, press **Menu** and choose **Check for updates** at the bottom.
