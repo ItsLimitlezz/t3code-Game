@@ -50,7 +50,9 @@ Hold the right trigger, speak, and let go. You feel a light rumble when the micr
 
 The action wheel opens changes, the terminal, the browser, files, the commit dialog, the model picker, and your usage (tokens, cost, and limits). It can also stop the agent or start a thread.
 
-**Pull requests**: Press **View**, then **RB** to see the open pull requests across your projects. Press **A** on one to open it with its details, or **LB** to go back to your threads.
+**Pull requests**: Press **View**, then **RB** to see the open pull requests across your projects. Press **A** on one to open it with its details, or **LB** to go back to your threads. To hide pull requests from a repository that isn't yours, press its button above the list; press it again to show them.
+
+**Usage**: On the Usage page, **LB** and **RB** switch between cost, tokens, and limits.
 
 **Approvals**: Hold **A** to approve or **Y** to always allow. Press **B** to decline. Approving takes a hold so a stray press can't do it.
 

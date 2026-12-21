@@ -23836,5 +23836,7 @@
   "e10ea4dfae8e79b8": "Inga öppna pull requests",
   "a94f4f487f873c7c": "Utkast",
   "7ee9eacecd83862f": "Föregående flik",
-  "58cf45307d14b619": "Nästa flik"
+  "58cf45307d14b619": "Nästa flik",
+  "e8f157086d2c344c": [["count"], " dolda"],
+  "b9b101590e4a4625": "Alla pull requests är dolda. Tryck på ett repository ovan för att visa det igen."
 }

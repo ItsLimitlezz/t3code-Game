@@ -24003,5 +24003,7 @@
   "e10ea4dfae8e79b8": "No hay pull requests abiertos",
   "a94f4f487f873c7c": "Borrador",
   "7ee9eacecd83862f": "Pestaña anterior",
-  "58cf45307d14b619": "Pestaña siguiente"
+  "58cf45307d14b619": "Pestaña siguiente",
+  "e8f157086d2c344c": [["count"], " ocultas"],
+  "b9b101590e4a4625": "Todas las pull requests están ocultas. Pulsa un repositorio arriba para volver a mostrarlo."
 }
