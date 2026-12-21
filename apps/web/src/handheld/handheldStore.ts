@@ -3,13 +3,14 @@ import { create } from "zustand";
 import type { PadButton } from "./gamepadInput";
 
 /** A full-screen handheld layer drawn over the app. */
-export type HandheldLayer = "wheel" | "board";
+export type HandheldLayer = "wheel" | "board" | "pull-requests";
 
 /** What the buttons act on right now, so the hint bar can say it. */
 export type HandheldScene =
   | "talk"
   | "wheel"
   | "board"
+  | "pull-requests"
   | "layer"
   | "comment"
   | "changes"

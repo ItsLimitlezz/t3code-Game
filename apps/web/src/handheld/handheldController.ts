@@ -96,6 +96,7 @@ const isPanelOpen = () =>
   document.querySelector('[data-chat-column-maximized-away="true"]') !== null;
 
 const mainArea = () =>
+  document.querySelector<HTMLElement>("[data-handheld-pull-requests]") ??
   document.querySelector<HTMLElement>("[data-handheld-board]") ??
   document.querySelector<HTMLElement>("[data-handheld-main]") ??
   document.body;
@@ -202,7 +203,8 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
 
   const beginTalk = async () => {
     const scene = readScene();
-    if (talk !== null || scene === "wheel" || scene === "board") return;
+    if (talk !== null || scene === "wheel" || scene === "board" || scene === "pull-requests")
+      return;
     const comment = scene === "changes" || scene === "comment";
     if (comment && handheldTarget("diff")?.beginComment() !== true) {
       host.notify("pick-a-change");
@@ -325,6 +327,13 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
         else if (button === "a") activateFocused();
         else if (button === "x") host.settleFocusedThread();
         else if (button === "y") chooseWheelAction("new-thread");
+        else if (button === "rb") store.setState({ layer: "pull-requests", wheelIndex: null });
+        else if (isPadDirection(button)) moveFocus(button, mainArea());
+        return;
+      case "pull-requests":
+        if (button === "b") closeLayer();
+        else if (button === "a") activateFocused();
+        else if (button === "lb") store.setState({ layer: "board", wheelIndex: null });
         else if (isPadDirection(button)) moveFocus(button, mainArea());
         return;
       case "layer":
@@ -398,7 +407,10 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
         return;
       }
       if (button === "view" && scene !== "layer") {
-        store.setState({ layer: scene === "board" ? null : "board", wheelIndex: null });
+        store.setState({
+          layer: scene === "board" || scene === "pull-requests" ? null : "board",
+          wheelIndex: null,
+        });
         refreshScene();
         return;
       }

@@ -24101,5 +24101,12 @@
     ]
   ],
   "945d51eefb352167": "Un invité a envoyé un message à ce fil. Consultez-le avant de reporter le fil.",
-  "1e7db752035af50b": "Ce fil est encore en train de démarrer un tour. Réessayez une fois qu’il est en cours."
+  "1e7db752035af50b": "Ce fil est encore en train de démarrer un tour. Réessayez une fois qu’il est en cours.",
+  "7de6cc7b1fe0d9e6": "Fils",
+  "d6cf2003c7931286": "Pull requests ouverts",
+  "17c188ec991f2c97": "Ajoute un projet avec un distant Git pour voir ses pull requests",
+  "5410a440b485e685": "Chargement des pull requests…",
+  "dcab5d146c3a7e9d": "Impossible de charger les pull requests",
+  "e10ea4dfae8e79b8": "Aucune pull request ouverte",
+  "a94f4f487f873c7c": "Brouillon"
 }

@@ -23993,5 +23993,12 @@
     ]
   ],
   "945d51eefb352167": "Un invitado envió un mensaje a este hilo. Revísalo antes de posponer el hilo.",
-  "1e7db752035af50b": "Este hilo aún está iniciando un turno. Vuelve a intentarlo cuando esté en ejecución."
+  "1e7db752035af50b": "Este hilo aún está iniciando un turno. Vuelve a intentarlo cuando esté en ejecución.",
+  "7de6cc7b1fe0d9e6": "Hilos",
+  "d6cf2003c7931286": "Pull requests abiertos",
+  "17c188ec991f2c97": "Añade un proyecto con un remoto de Git para ver sus pull requests",
+  "5410a440b485e685": "Cargando pull requests…",
+  "dcab5d146c3a7e9d": "No se pudieron cargar los pull requests",
+  "e10ea4dfae8e79b8": "No hay pull requests abiertos",
+  "a94f4f487f873c7c": "Borrador"
 }

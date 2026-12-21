@@ -1,3 +1,4 @@
+import type { EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useRouter } from "@tanstack/react-router";
@@ -22,6 +23,7 @@ import { HandheldHintBar } from "./HandheldHintBar";
 import { HandheldBrowserButton } from "./HandheldBrowserButton";
 import { HandheldQuitButton } from "./HandheldQuitButton";
 import { HandheldUpdateButton } from "./HandheldUpdateButton";
+import { HandheldPullRequests } from "./HandheldPullRequests";
 import { HandheldTalkOverlay } from "./HandheldTalkOverlay";
 import { HandheldWheel } from "./HandheldWheel";
 import {
@@ -65,6 +67,21 @@ export function HandheldShell({ showThreads }: { showThreads: boolean }) {
   const layer = useHandheldStore((state) => state.layer);
   const controllerRef = useRef<HandheldController | null>(null);
 
+  const openPullRequest = (entry: EnvironmentPullRequestEntry) => {
+    useHandheldStore.setState({ layer: null });
+    void router.navigate({
+      to: "/pull-requests",
+      search: {
+        state: "open",
+        involvement: "all",
+        repository: entry.repository,
+        number: entry.number,
+        selectedProjectId: entry.projectId,
+        selectedEnvironmentId: entry.environmentId,
+        selectedHost: entry.host,
+      },
+    });
+  };
   const openThread = (thread: HandheldThread) => {
     useHandheldStore.setState({ layer: null });
     void router.navigate({
@@ -146,6 +163,7 @@ export function HandheldShell({ showThreads }: { showThreads: boolean }) {
         />
       ) : null}
       {layer === "board" ? <HandheldBoard threads={threads} onOpenThread={openThread} /> : null}
+      {layer === "pull-requests" ? <HandheldPullRequests onOpen={openPullRequest} /> : null}
       <HandheldTalkOverlay />
       <HandheldHintBar controllerRef={controllerRef} />
       {layer === "wheel" ? <HandheldWheel controllerRef={controllerRef} /> : null}
@@ -166,7 +184,9 @@ function HandheldTopBar({
 }) {
   const gt = useGT();
   const isDraft = useThreadRouteTarget()?.kind === "draft";
-  const boardOpen = useHandheldStore((state) => state.layer === "board");
+  const boardOpen = useHandheldStore(
+    (state) => state.layer === "board" || state.layer === "pull-requests",
+  );
   const fullscreen = useWindowFullscreen();
   return (
     <header
@@ -306,7 +326,14 @@ function HandheldBoard({
       aria-label={gt`All threads`}
       className="absolute inset-x-0 top-14 bottom-12 z-48 flex flex-col gap-3 bg-background px-6 pt-1 pb-4"
     >
-      <div className="flex shrink-0 items-center gap-3 empty:hidden">
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="font-medium text-sm">
+          <T>Threads</T>
+        </span>
+        <span className="flex items-center gap-1.5 text-muted-foreground text-sm">
+          <PadGlyph button="rb" />
+          <T>Pull requests</T>
+        </span>
         <HandheldStatusButtons />
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-3 gap-5">

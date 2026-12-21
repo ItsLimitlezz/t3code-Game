@@ -24002,5 +24002,12 @@
     ]
   ],
   "945d51eefb352167": "Um convidado enviou uma mensagem para esta thread. Revise-a antes de adiar a thread.",
-  "1e7db752035af50b": "Esta thread ainda está iniciando um turno. Tente novamente quando ela estiver em execução."
+  "1e7db752035af50b": "Esta thread ainda está iniciando um turno. Tente novamente quando ela estiver em execução.",
+  "7de6cc7b1fe0d9e6": "Threads",
+  "d6cf2003c7931286": "Pull requests abertos",
+  "17c188ec991f2c97": "Adicione um projeto com um remoto do Git para ver seus pull requests",
+  "5410a440b485e685": "Carregando pull requests…",
+  "dcab5d146c3a7e9d": "Não foi possível carregar os pull requests",
+  "e10ea4dfae8e79b8": "Nenhum pull request aberto",
+  "a94f4f487f873c7c": "Rascunho"
 }

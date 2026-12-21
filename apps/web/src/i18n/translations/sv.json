@@ -23826,5 +23826,12 @@
     ]
   ],
   "945d51eefb352167": "En gäst har skickat ett meddelande till tråden. Läs det innan du snoozar tråden.",
-  "1e7db752035af50b": "Tråden håller fortfarande på att starta en omgång. Försök igen när den körs."
+  "1e7db752035af50b": "Tråden håller fortfarande på att starta en omgång. Försök igen när den körs.",
+  "7de6cc7b1fe0d9e6": "Trådar",
+  "d6cf2003c7931286": "Öppna pull requests",
+  "17c188ec991f2c97": "Lägg till ett projekt med en Git-remote för att se dess pull requests",
+  "5410a440b485e685": "Läser in pull requests…",
+  "dcab5d146c3a7e9d": "Det gick inte att läsa in pull requests",
+  "e10ea4dfae8e79b8": "Inga öppna pull requests",
+  "a94f4f487f873c7c": "Utkast"
 }

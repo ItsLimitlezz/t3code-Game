@@ -52,6 +52,13 @@ function useSceneHints(scene: HandheldScene): ReadonlyArray<Hint> {
         { button: "a", label: gt({ context: "verb" })`Open` },
         { button: "x", label: gt({ context: "verb, mark a thread as finished" })`Settle` },
         newThread,
+        { button: "rb", label: gt`Pull requests` },
+        back,
+      ];
+    case "pull-requests":
+      return [
+        { button: "a", label: gt({ context: "verb" })`Open` },
+        { button: "lb", label: gt`Threads` },
         back,
       ];
     case "layer":
@@ -135,7 +142,7 @@ export function HandheldHintBar({ controllerRef }: { controllerRef: ControllerRe
             <PadGlyph button="lt" />
             {gt`Actions`}
           </button>
-          {scene === "board" ? null : (
+          {scene === "board" || scene === "pull-requests" ? null : (
             <HintButton
               hint={{ button: "view", label: gt`Threads` }}
               controllerRef={controllerRef}

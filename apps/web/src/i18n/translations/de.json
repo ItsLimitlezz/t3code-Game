@@ -24064,5 +24064,12 @@
     ]
   ],
   "945d51eefb352167": "Ein Gast hat diesem Thread eine Nachricht geschickt. Sieh sie dir an, bevor du den Thread zurückstellst.",
-  "1e7db752035af50b": "Dieser Thread startet noch eine Runde. Versuch es erneut, sobald er läuft."
+  "1e7db752035af50b": "Dieser Thread startet noch eine Runde. Versuch es erneut, sobald er läuft.",
+  "7de6cc7b1fe0d9e6": "Threads",
+  "d6cf2003c7931286": "Offene Pull Requests",
+  "17c188ec991f2c97": "Füge ein Projekt mit einem Git-Remote hinzu, um seine Pull Requests zu sehen",
+  "5410a440b485e685": "Pull Requests werden geladen…",
+  "dcab5d146c3a7e9d": "Pull Requests konnten nicht geladen werden",
+  "e10ea4dfae8e79b8": "Keine offenen Pull Requests",
+  "a94f4f487f873c7c": "Entwurf"
 }
