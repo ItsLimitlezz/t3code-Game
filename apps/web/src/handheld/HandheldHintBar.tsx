@@ -114,7 +114,15 @@ const isPressable = (button: Hint["button"]): button is PadButton & Hint["button
 export function HandheldHintBar({ controllerRef }: { controllerRef: ControllerRef }) {
   const gt = useGT();
   const scene = useHandheldStore((state) => state.scene);
-  const hints = useSceneHints(scene);
+  const sceneHints = useSceneHints(scene);
+  const hasTabs = useHandheldStore((state) => state.hasTabs);
+  const hints: ReadonlyArray<Hint> = hasTabs
+    ? [
+        { button: "lb", label: gt({ context: "verb, go to the previous tab" })`Previous tab` },
+        { button: "rb", label: gt({ context: "verb, go to the next tab" })`Next tab` },
+        ...sceneHints.filter((hint) => hint.button !== "lb" && hint.button !== "rb"),
+      ]
+    : sceneHints;
   const padConnected = useHandheldStore((state) => state.padConnected);
   const showsShortcuts = scene !== "talk" && scene !== "wheel" && scene !== "layer";
   return (

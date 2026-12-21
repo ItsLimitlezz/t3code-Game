@@ -142,12 +142,14 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
       active instanceof HTMLElement &&
       active !== document.body &&
       !active.matches('[contenteditable="true"],input,textarea,main,[tabindex="-1"]');
-    const next = { scene, canSelect, hasDraft: hasDraft() };
+    const hasTabs = store.getState().layer === null && handheldTarget("usage") !== null;
+    const next = { scene, canSelect, hasDraft: hasDraft(), hasTabs };
     const current = store.getState();
     if (
       current.scene !== scene ||
       current.canSelect !== canSelect ||
-      current.hasDraft !== next.hasDraft
+      current.hasDraft !== next.hasDraft ||
+      current.hasTabs !== hasTabs
     )
       store.setState(next);
     return scene;
@@ -436,6 +438,12 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
       }
     }
     if (repeat && !isPadDirection(button)) return;
+    const usage = store.getState().layer === null ? handheldTarget("usage") : null;
+    if (usage && (button === "lb" || button === "rb")) {
+      usage.stepMetric(button === "rb" ? 1 : -1);
+      refreshScene();
+      return;
+    }
     pressInScene(scene, button);
     refreshScene();
     refreshSceneSoon();

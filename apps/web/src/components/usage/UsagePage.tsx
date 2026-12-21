@@ -41,6 +41,8 @@ import { useOrderWhileOpen } from "../../hooks/useOrderWhileOpen";
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { resolveHour12 } from "../../timestampFormat";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { registerHandheldTarget } from "~/handheld/handheldTargets";
+import { useStableCallback } from "~/hooks/useStableCallback";
 import { environmentPresentations } from "../../state/presentation";
 import { primaryServerKeybindingsAtom, serverEnvironment } from "../../state/server";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
@@ -274,6 +276,16 @@ export function UsagePage() {
     if (nextMetric === "limits") setLimitsNow(Date.now());
     updatePreferences({ metric: nextMetric });
   };
+  const stepMetricStable = useStableCallback((delta: 1 | -1) => {
+    const index = METRIC_OPTIONS.findIndex((option) => option.value === metric);
+    const next = METRIC_OPTIONS[(index + delta + METRIC_OPTIONS.length) % METRIC_OPTIONS.length];
+    if (next) selectMetric(next.value);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- lets the handheld controller's LB/RB switch the metric while this page is open
+  useEffect(
+    () => registerHandheldTarget("usage", { stepMetric: stepMetricStable }),
+    [stepMetricStable],
+  );
   const refreshLimits = (automatic = false) =>
     // Settled so the timestamp still advances when a refresh throws.
     settlePromise(() =>

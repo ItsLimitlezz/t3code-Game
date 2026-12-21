@@ -30,6 +30,8 @@ interface HandheldState {
   /** A focused control A would press, as opposed to a text field or nothing. */
   readonly canSelect: boolean;
   readonly hasDraft: boolean;
+  /** LB/RB switch the tabs of the page on screen (the Usage page) instead of threads. */
+  readonly hasTabs: boolean;
   /** Browsers report a controller only after one of its buttons is pressed. */
   readonly padConnected: boolean;
 }
@@ -42,5 +44,6 @@ export const useHandheldStore = create<HandheldState>(() => ({
   scene: "chat",
   canSelect: false,
   hasDraft: false,
+  hasTabs: false,
   padConnected: false,
 }));

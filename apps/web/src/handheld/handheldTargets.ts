@@ -23,6 +23,8 @@ interface HandheldTargets {
   };
   /** Opens the commit dialog; false when there is nothing to commit. */
   readonly commit: { readonly open: () => boolean };
+  /** Steps the Usage page's metric tab (Cost, Tokens, Limits), wrapping around. */
+  readonly usage: { readonly stepMetric: (delta: 1 | -1) => void };
 }
 
 const registered: { [Name in keyof HandheldTargets]: Array<HandheldTargets[Name]> } = {
@@ -30,6 +32,7 @@ const registered: { [Name in keyof HandheldTargets]: Array<HandheldTargets[Name]
   approval: [],
   diff: [],
   commit: [],
+  usage: [],
 };
 const listeners = new Set<() => void>();
 
