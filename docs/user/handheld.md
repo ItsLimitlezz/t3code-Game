@@ -34,21 +34,21 @@ Hold the right trigger, speak, and let go. You feel a light rumble when the micr
 
 ## Controls
 
-| Button            | In a thread                                       |
-| ----------------- | ------------------------------------------------- |
-| Right trigger     | Hold to talk                                      |
-| Left trigger      | Hold for the action wheel, point, then let go     |
-| Left/right bumper | Previous or next thread                           |
-| D-pad, **A**      | Move around the screen and select                 |
-| **X**             | Send the draft                                    |
-| **B**             | Go back; hold to clear the draft                  |
-| **Y**             | New thread                                        |
-| Right stick       | Scroll; press to switch between large and compact |
-| Left stick        | Aim the action wheel; press to switch full screen |
-| View              | All threads: needs you, working, and done         |
-| Menu              | Command palette                                   |
+| Button            | In a thread                                                                |
+| ----------------- | -------------------------------------------------------------------------- |
+| Right trigger     | Hold to talk                                                               |
+| Left trigger      | Hold for the action wheel, point, then let go                              |
+| Left/right bumper | Previous or next thread                                                    |
+| D-pad, **A**      | Move around the screen and select                                          |
+| **X**             | Send the draft                                                             |
+| **B**             | Go back; hold to clear the draft                                           |
+| **Y**             | New thread                                                                 |
+| Right stick       | Scroll, or aim the action wheel; press to switch between large and compact |
+| Left stick        | Aim the action wheel; press to switch full screen                          |
+| View              | All threads: needs you, working, and done                                  |
+| Menu              | Command palette                                                            |
 
-The action wheel opens changes, the terminal, the browser, files, the commit dialog, and the model picker. It can also stop the agent or start a thread.
+The action wheel opens changes, the terminal, the browser, files, the commit dialog, the model picker, and your usage (tokens, cost, and limits). It can also stop the agent or start a thread.
 
 **Approvals**: Hold **A** to approve or **Y** to always allow. Press **B** to decline. Approving takes a hold so a stray press can't do it.
 
