@@ -23834,5 +23834,7 @@
   "5410a440b485e685": "Läser in pull requests…",
   "dcab5d146c3a7e9d": "Det gick inte att läsa in pull requests",
   "e10ea4dfae8e79b8": "Inga öppna pull requests",
-  "a94f4f487f873c7c": "Utkast"
+  "a94f4f487f873c7c": "Utkast",
+  "e8f157086d2c344c": [["count"], " dolda"],
+  "b9b101590e4a4625": "Alla pull requests är dolda. Tryck på ett repository ovan för att visa det igen."
 }

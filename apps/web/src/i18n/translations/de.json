@@ -24072,5 +24072,7 @@
   "5410a440b485e685": "Pull Requests werden geladen…",
   "dcab5d146c3a7e9d": "Pull Requests konnten nicht geladen werden",
   "e10ea4dfae8e79b8": "Keine offenen Pull Requests",
-  "a94f4f487f873c7c": "Entwurf"
+  "a94f4f487f873c7c": "Entwurf",
+  "e8f157086d2c344c": [["count"], " ausgeblendet"],
+  "b9b101590e4a4625": "Alle Pull Requests sind ausgeblendet. Drücke oben auf ein Repository, um es wieder anzuzeigen."
 }
