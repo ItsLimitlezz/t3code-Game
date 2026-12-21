@@ -50,6 +50,8 @@ Hold the right trigger, speak, and let go. You feel a light rumble when the micr
 
 The action wheel opens changes, the terminal, the browser, files, the commit dialog, the model picker, and your usage (tokens, cost, and limits). It can also stop the agent or start a thread.
 
+**Pull requests**: Press **View**, then **RB** to see the open pull requests across your projects. Press **A** on one to open it with its details, or **LB** to go back to your threads.
+
 **Approvals**: Hold **A** to approve or **Y** to always allow. Press **B** to decline. Approving takes a hold so a stray press can't do it.
 
 **Changes**: Move between changes with the D-pad and between files with the bumpers. Hold the right trigger to comment on the selected change by voice, and press **X** to commit.
