@@ -36,14 +36,19 @@ export const WHEEL_ACTIONS = [
   "commit",
   "model",
   "new-thread",
+  "usage",
 ] as const;
 export type WheelAction = (typeof WHEEL_ACTIONS)[number];
 
+export const WHEEL_SLICE_DEGREES = 360 / WHEEL_ACTIONS.length;
+
+const wheelIndexAt = (degrees: number) =>
+  Math.round(degrees / WHEEL_SLICE_DEGREES) % WHEEL_ACTIONS.length;
 const WHEEL_INDEX_FOR_DIRECTION: Record<PadDirection, number> = {
-  up: 0,
-  right: 2,
-  down: 4,
-  left: 6,
+  up: wheelIndexAt(0),
+  right: wheelIndexAt(90),
+  down: wheelIndexAt(180),
+  left: wheelIndexAt(270),
 };
 
 export type HandheldNotice =
@@ -187,6 +192,7 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
     commit: () => void commit(),
     model: () => void runChat("modelPicker.toggle"),
     "new-thread": () => void runGlobal("chat.new"),
+    usage: () => void runGlobal("usage.open"),
   };
   const chooseWheelAction = (action: WheelAction) => {
     closeLayer();
@@ -459,11 +465,14 @@ export function startHandheldController(host: HandheldControllerHost): HandheldC
 
   const sticks = ({ left, right, elapsedMs }: PadSticks) => {
     const { layer } = store.getState();
-    if (layer === "wheel" && Math.hypot(left.x, left.y) > WHEEL_STICK_THRESHOLD) {
-      const turn = (Math.atan2(left.y, left.x) * 180) / Math.PI + 90 + 360;
-      const wheelIndex = Math.round(turn / 45) % WHEEL_ACTIONS.length;
-      if (store.getState().wheelIndex !== wheelIndex) store.setState({ wheelIndex });
-    } else if (layer !== "wheel" && right.y !== 0) {
+    if (layer === "wheel") {
+      const aim = Math.hypot(right.x, right.y) > Math.hypot(left.x, left.y) ? right : left;
+      if (Math.hypot(aim.x, aim.y) > WHEEL_STICK_THRESHOLD) {
+        const turn = (Math.atan2(aim.y, aim.x) * 180) / Math.PI + 90 + 360;
+        const wheelIndex = Math.round(turn / WHEEL_SLICE_DEGREES) % WHEEL_ACTIONS.length;
+        if (store.getState().wheelIndex !== wheelIndex) store.setState({ wheelIndex });
+      }
+    } else if (right.y !== 0) {
       const speed = Math.sign(right.y) * Math.abs(right.y) ** 1.7 * SCROLL_PX_PER_SECOND;
       scrollBy((speed * elapsedMs) / 1000);
     }

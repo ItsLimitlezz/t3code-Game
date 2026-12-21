@@ -3,6 +3,7 @@ import {
   CpuIcon,
   CircleStopIcon,
   FolderIcon,
+  GaugeIcon,
   GitCommitHorizontalIcon,
   GitCompareIcon,
   GlobeIcon,
@@ -14,7 +15,12 @@ import type { RefObject } from "react";
 
 import { cn } from "~/lib/utils";
 
-import { WHEEL_ACTIONS, type HandheldController, type WheelAction } from "./handheldController";
+import {
+  WHEEL_ACTIONS,
+  WHEEL_SLICE_DEGREES,
+  type HandheldController,
+  type WheelAction,
+} from "./handheldController";
 import { useHandheldStore } from "./handheldStore";
 
 const ICONS: Record<WheelAction, LucideIcon> = {
@@ -26,6 +32,7 @@ const ICONS: Record<WheelAction, LucideIcon> = {
   commit: GitCommitHorizontalIcon,
   model: CpuIcon,
   "new-thread": PlusIcon,
+  usage: GaugeIcon,
 };
 
 const CENTER = 50;
@@ -43,8 +50,8 @@ const point = (radius: number, degrees: number) => {
 };
 
 function segmentPath(index: number): string {
-  const start = index * 45 - 22.5;
-  const end = start + 45;
+  const start = (index - 0.5) * WHEEL_SLICE_DEGREES;
+  const end = start + WHEEL_SLICE_DEGREES;
   // The same gap in degrees is narrower near the center, so the inner corners take more of it.
   const innerGap = (GAP_DEGREES * OUTER) / INNER;
   const corners = [
@@ -73,10 +80,11 @@ function useWheelText(): Record<WheelAction, { label: string; description: strin
     },
     model: { label: gt`Model`, description: gt`Switch model` },
     "new-thread": { label: gt`New thread`, description: gt`Start something new` },
+    usage: { label: gt`Usage`, description: gt`Tokens, cost, and limits` },
   };
 }
 
-/** Eight actions around the left stick: hold the trigger, point, let go. */
+/** Nine actions around the sticks: hold the trigger, point, let go. */
 export function HandheldWheel({
   controllerRef,
 }: {
@@ -114,7 +122,7 @@ export function HandheldWheel({
         </svg>
         {WHEEL_ACTIONS.map((action, index) => {
           const Icon = ICONS[action];
-          const { x, y } = point(LABEL_RADIUS, index * 45);
+          const { x, y } = point(LABEL_RADIUS, index * WHEEL_SLICE_DEGREES);
           return (
             <button
               key={action}
@@ -124,7 +132,7 @@ export function HandheldWheel({
               onClick={() => controllerRef.current?.chooseWheelAction(action)}
               style={{ left: `${x}%`, top: `${y}%` }}
               className={cn(
-                "pointer-events-none absolute flex w-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 text-center font-medium text-sm leading-tight",
+                "pointer-events-none absolute flex w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 text-center font-medium text-sm leading-tight",
                 index === selected ? "text-background" : "text-foreground",
               )}
             >
@@ -138,7 +146,7 @@ export function HandheldWheel({
             {selectedAction ? text[selectedAction].label : gt`Actions`}
           </p>
           <p className="text-muted-foreground text-sm leading-snug">
-            {selectedAction ? text[selectedAction].description : gt`Point with the left stick`}
+            {selectedAction ? text[selectedAction].description : gt`Point with either stick`}
           </p>
         </div>
       </div>
